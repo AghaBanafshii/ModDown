@@ -9,6 +9,7 @@
 - 🔗 **دانلود خودکار**: با تغییر لینک در `modrinth_link.txt`، ورک‌فلو به‌صورت خودکار اجرا می‌شود
 - 🎯 **انتخاب نسخه**: نسخه‌ی ماینکرفت را در `version.txt` تعیین می‌کنید و ابزار مناسب‌ترین نسخه را پیدا می‌کند
 - 📁 **ذخیره‌سازی مرتب**: فایل‌های دانلود شده در پوشه‌ی `downloads/` قرار می‌گیرند
+- 📦 **پشتیبانی از مودپک**: فایل‌های `.mrpack` مودپک به‌صورت خودکار با پسوند `.zip` ذخیره می‌شوند
 - ⚙️ **بدون نیاز به سرور**: تمام پردازش‌ها روی GitHub Actions اجرا می‌شوند
 - 🆓 **رایگان**: استفاده از سهمیه‌ی رایگان GitHub Actions
 
@@ -39,6 +40,7 @@ https://modrinth.com/resourcepack/better-boats
 |-----------|------------|
 | Resource Pack | `https://modrinth.com/resourcepack/better-boats` |
 | Mod | `https://modrinth.com/mod/sodium` |
+| Modpack | `https://modrinth.com/modpack/example` |
 | Datapack | `https://modrinth.com/datapack/example` |
 | Shader | `https://modrinth.com/shader/complementary-reimagined` |
 | Plugin | `https://modrinth.com/plugin/example` |
