@@ -25,21 +25,24 @@ jobs:
         id: download
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
           python3 << 'EOF'
           import os, re, json, urllib.request, urllib.parse, pathlib, sys, hashlib, base64
 
-          repo = "AghaBanafshi-2/ModDown"
+          repo = os.environ["GITHUB_REPOSITORY"]
+          branch = os.environ["GITHUB_REF_NAME"]
           api_headers = {
               "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
               "Accept": "application/vnd.github+json",
-              "User-Agent": "AghaBanafshi-2/ModDown",
+              "User-Agent": repo,
           }
 
           def github_get_text(path):
               req = urllib.request.Request(
-                  f"https://raw.githubusercontent.com/{repo}/main/{path}",
-                  headers={"User-Agent": "AghaBanafshi-2/ModDown"},
+                  f"https://raw.githubusercontent.com/{repo}/{branch}/{path}",
+                  headers={"User-Agent": repo},
               )
               with urllib.request.urlopen(req, timeout=30) as resp:
                   return resp.read().decode("utf-8").strip()
@@ -70,7 +73,7 @@ jobs:
           print(f"🎯 نسخه ماینکرفت: {game_version}")
 
           api = f"https://api.modrinth.com/v2/project/{slug}/version"
-          headers = {"User-Agent": "AghaBanafshi-2/ModDown (github-actions)"}
+          headers = {"User-Agent": f"{repo} (github-actions)"}
           req = urllib.request.Request(api, headers=headers)
           try:
               with urllib.request.urlopen(req, timeout=30) as resp:
@@ -127,7 +130,7 @@ jobs:
           encoded_path = urllib.parse.quote(out_path.as_posix(), safe="/")
           contents_url = f"https://api.github.com/repos/{repo}/contents/{encoded_path}"
           sha = None
-          get_req = urllib.request.Request(contents_url + "?ref=main", headers=api_headers)
+          get_req = urllib.request.Request(contents_url + f"?ref={urllib.parse.quote(branch)}", headers=api_headers)
           try:
               with urllib.request.urlopen(get_req, timeout=30) as resp:
                   sha = json.loads(resp.read()).get("sha")
@@ -138,7 +141,7 @@ jobs:
           payload = {
               "message": f"📦 دانلود {slug} برای نسخه {game_version}",
               "content": base64.b64encode(data).decode("ascii"),
-              "branch": "main",
+              "branch": branch,
           }
           if sha:
               payload["sha"] = sha
