@@ -7,6 +7,8 @@ on:
     paths:
       - 'modrinth_link.txt'
       - 'version.txt'
+      - '.github/workflows/download.yml'
+      - 'scripts/build_modpack_zip.py'
   workflow_dispatch:
 
 permissions:
@@ -221,4 +223,23 @@ jobs:
               --title "v1.0.0" \
               --notes "Modrinth modpack downloads." \
               --repo "$GITHUB_REPOSITORY"
+
+      - name: Build full modpack ZIP
+        if: steps.download.outputs.project_type == 'modpack'
+        env:
+          DOWNLOAD_FILENAME: ${{ steps.download.outputs.filename }}
+        run: python3 scripts/build_modpack_zip.py "downloads/$DOWNLOAD_FILENAME"
+
+      - name: Upload full modpack ZIP
+        if: steps.download.outputs.project_type == 'modpack'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DOWNLOAD_FILENAME: ${{ steps.download.outputs.filename }}
+        run: |
+          full_zip="${DOWNLOAD_FILENAME%.mrpack}-full.zip"
+          gh release upload v1.0.0 "downloads/$full_zip" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit v1.0.0 \
+            --notes "Downloads: the .mrpack file is for launcher import; the -full.zip file contains the client mods and configuration files." \
+            --repo "$GITHUB_REPOSITORY"
           fi
