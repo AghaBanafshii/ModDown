@@ -202,10 +202,11 @@ jobs:
               f.write(f"filename={filename}\n")
               f.write(f"slug={slug}\n")
               f.write(f"game_version={game_version}\n")
+              f.write(f"project_type={project_type}\n")
           EOF
 
       - name: Publish modpack to v1.0.0 release
-        if: endsWith(steps.download.outputs.filename, '.mrpack')
+        if: steps.download.outputs.project_type == 'modpack'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
