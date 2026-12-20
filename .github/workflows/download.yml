@@ -223,12 +223,19 @@ jobs:
               --title "v1.0.0" \
               --notes "Modrinth modpack downloads." \
               --repo "$GITHUB_REPOSITORY"
+          fi
 
       - name: Build full modpack ZIP
         if: steps.download.outputs.project_type == 'modpack'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
           DOWNLOAD_FILENAME: ${{ steps.download.outputs.filename }}
-        run: python3 scripts/build_modpack_zip.py "downloads/$DOWNLOAD_FILENAME"
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/scripts/build_modpack_zip.py?ref=$GITHUB_REF_NAME" \
+            --jq .content | base64 --decode > /tmp/build_modpack_zip.py
+          python3 /tmp/build_modpack_zip.py "downloads/$DOWNLOAD_FILENAME"
 
       - name: Upload full modpack ZIP
         if: steps.download.outputs.project_type == 'modpack'
@@ -242,4 +249,3 @@ jobs:
           gh release edit v1.0.0 \
             --notes "Downloads: the .mrpack file is for launcher import; the -full.zip file contains the client mods and configuration files." \
             --repo "$GITHUB_REPOSITORY"
-          fi
